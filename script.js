@@ -16,18 +16,31 @@ document.addEventListener("DOMContentLoaded", () => {
         localStorage.setItem("theme", isDark ? "dark" : "light");
     });
 
-    addTodoButton.addEventListener("click", () => {
+    function tryAddTodo() {
         const todoText = todoInput.value.trim();
         if (todoText !== "") {
             addTodoItem(todoText);
             todoInput.value = "";
+        }
+    }
+
+    addTodoButton.addEventListener("click", tryAddTodo);
+
+    todoInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.isComposing) {
+            tryAddTodo();
         }
     });
 
     todoList.addEventListener("click", (e) => {
         if (e.target.classList.contains("delete-btn")) {
             const listItem = e.target.parentElement;
-            todoList.removeChild(listItem);
+            listItem.classList.add("removing");
+            const fallback = setTimeout(() => todoList.contains(listItem) && todoList.removeChild(listItem), 400);
+            listItem.addEventListener("animationend", () => {
+                clearTimeout(fallback);
+                todoList.contains(listItem) && todoList.removeChild(listItem);
+            }, { once: true });
         } else if (e.target.tagName === "SPAN") {
             const listItem = e.target.parentElement;
             listItem.classList.toggle("completed");
